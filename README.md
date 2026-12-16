@@ -1,6 +1,6 @@
 # V Keerthi Vikram · Portfolio
 
-A responsive, accessible portfolio of 18 public projects across Android, web apps, developer tools, and interface themes.
+Agentic and generative AI portfolio featuring Loomfield, Sift Agent, Kilo Models, and a searchable archive of public GitHub repositories.
 
 ## Local development
 
@@ -28,11 +28,11 @@ The production build prerenders semantic HTML and hydrates the project filters a
 - Identity, introduction, and contact links live in `src/App.tsx`.
 - Research sources and image provenance are recorded in `docs/project-research.md`.
 
-The content is a curated snapshot as of 2 November 2026, rather than a live GitHub feed. No API token is shipped or needed. Passage is clearly marked as unfinished; Dracula contributions are credited as theme ports. Kilo Models is an independent, unofficial directory.
+The archive starts with the bundled snapshot and refreshes directly from [public GitHub repositories](https://api.github.com/users/vkeerthivikram/repos?per_page=100) on page load or **Sync GitHub**. No token is used. GitHub determines membership; matching entries keep their curated details and order. New repositories use GitHub metadata under Other or Forks. If a request fails or is rate-limited, the last complete list remains visible. Update `src/data/projects.ts` to curate new entries or refresh the offline fallback. Featured projects are editorial selections, independent of synchronization.
 
 ## Design
 
-React, TypeScript, Vite, native CSS, self-hosted Geist, and Phosphor icons. The original abstract hero artwork was created with Image Gen. Ballnote and Taskly visuals are real screenshots from their public repositories; the Kilo image is its launch artwork. The site uses no analytics, cookies, third-party fonts, or backend.
+React, TypeScript, Vite, native CSS, self-hosted Geist, and Phosphor icons. The inline SVG hero follows the Alucard and Nosferatu palettes. Ballnote and Taskly screenshots and Kilo Models launch artwork appear in their project dialogs. The site uses no analytics, cookies, third-party fonts, or backend.
 
 Design tokens and intentional refinements are documented in `docs/design/spec.md`.
 

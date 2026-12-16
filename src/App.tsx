@@ -20,7 +20,7 @@ export default function App() {
       </a>
       <header className="header container" id="top">
         <nav aria-label="Main navigation">
-          <a href="#work">Work</a>
+          <a href="#work">AI work</a>
           <a href="#projects">All projects</a>
           <a href="#about">About</a>
           <a className="nav-contact" href="#contact">
@@ -32,19 +32,18 @@ export default function App() {
       <main id="main">
         <section className="hero container" aria-labelledby="intro-heading">
           <div className="hero-copy">
+            <strong className="specialty">Agentic &amp; generative AI</strong>
             <h1 id="intro-heading">
-              V Keerthi{" "}
-              <br />
+              V Keerthi <br />
               <span>Vikram</span>
             </h1>
             <p>
-              I build apps, developer tools, and themes. My projects include an
-              offline cricket scorer, a single-file task manager, and a Git
-              terminal interface.
+              I build tools for designing AI agents, testing their decisions,
+              and choosing the right model for the job.
             </p>
             <div className="hero-actions">
               <a className="button" href="#work">
-                View projects <ArrowDown size={20} aria-hidden />
+                Explore Loomfield <ArrowDown size={20} aria-hidden />
               </a>
               <a
                 className="text-link"
@@ -56,15 +55,31 @@ export default function App() {
               </a>
             </div>
           </div>
-          <figure className="hero-figure">
-            <img
-              className="hero-art"
-              src="/images/building-blocks.webp"
-              alt="Sculptural building blocks with a translucent green glass pane"
-              width="1200"
-              height="900"
-              fetchPriority="high"
-            />
+          <figure className="hero-figure" aria-hidden="true">
+            <svg viewBox="-325 -245 650 490" fill="none">
+              <defs>
+                <linearGradient id="thread" x1="0" y1="0" x2="1" y2="1">
+                  <stop stopColor="var(--accent)" />
+                  <stop offset=".55" stopColor="var(--rose)" />
+                  <stop offset="1" stopColor="var(--cool)" />
+                </linearGradient>
+              </defs>
+              <g
+                transform="rotate(-22)"
+                stroke="url(#thread)"
+                strokeWidth="1.4"
+              >
+                {Array.from({ length: 96 }, (_, i) => (
+                  <ellipse
+                    key={i}
+                    cx={i * 3 - 142.5}
+                    rx="95"
+                    ry="166"
+                    transform={`rotate(${i * 2 - 96} ${i * 3 - 142.5} 0)`}
+                  />
+                ))}
+              </g>
+            </svg>
           </figure>
         </section>
         <SelectedWork />
@@ -77,13 +92,13 @@ export default function App() {
           <h2 id="about-heading">About me</h2>
           <div className="about-copy">
             <p className="lead">
-              I’m a software developer. I work on Android apps, web apps, and
-              tools for the terminal and Linux desktop.
+              I’m a software developer interested in what happens between a
+              model’s answer and a working application.
             </p>
             <p>
-              I use Kotlin, TypeScript, Python, Rust, and Go. The code for these
-              projects is on GitHub, along with setup instructions and release
-              downloads where available.
+              I work mostly in Python and TypeScript on agent workflows, data
+              analysis, and model tooling. I also build Android apps, terminal
+              tools, and Linux desktop utilities in Kotlin, Go, and Rust.
             </p>
           </div>
         </section>
@@ -95,7 +110,7 @@ export default function App() {
           <div className="contact-inner">
             <div>
               <h2 id="contact-heading">Contact</h2>
-              <p>You can reach me on LinkedIn.</p>
+              <p>Working on an AI application or agent framework?</p>
             </div>
             <a
               className="button"

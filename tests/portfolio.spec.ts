@@ -4,12 +4,12 @@ import { mkdir } from "node:fs/promises";
 import path from "node:path";
 
 const firstProjects = [
+  "Loomfield",
+  "Sift Agent",
+  "Kilo Models",
+  "Jujutsu Skills",
   "Browser Loot",
   "Lazysnake",
-  "Brume",
-  "Sift Agent",
-  "Clipit",
-  "Passage",
 ];
 
 async function expectNoOverflow(page: Page) {
@@ -24,6 +24,7 @@ async function expectNoOverflow(page: Page) {
 }
 
 test.beforeEach(async ({ page }) => {
+  await page.route("https://api.github.com/**", (route) => route.abort());
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 });
@@ -52,17 +53,133 @@ test("introduces the developer and connects every navigation link to a real sect
   ).toHaveAttribute("href", "https://www.linkedin.com/in/v-keerthi-vikram/");
 });
 
-test("shows six curated projects and expands to all eighteen distinct repositories", async ({
+test("builds Loomfield commands for all three target languages", async ({
+  page,
+}) => {
+  const work = page.locator("#work");
+  await expect(
+    work.getByRole("heading", { name: "Loomfield", exact: true }),
+  ).toBeVisible();
+  await expect(
+    work.getByRole("link", { name: "View source" }).first(),
+  ).toHaveAttribute("href", "https://github.com/vkeerthivikram/loomfield");
+  const framework = work.getByRole("combobox", { name: "Framework" });
+  await expect(framework.locator("option")).toHaveCount(9);
+  await framework.selectOption("crewai");
+  await expect(work.locator("code")).toHaveText(
+    "loomfield new my-project --backend crewai",
+  );
+  await work.getByRole("button", { name: "TypeScript" }).click();
+  await expect(framework.locator("option")).toHaveCount(4);
+  await expect(work.locator("code")).toHaveText(
+    "loomfield new my-project --backend langgraph_ts",
+  );
+  await work.getByRole("button", { name: "Go", exact: true }).click();
+  await expect(framework.locator("option")).toHaveCount(1);
+  await expect(work.locator("code")).toHaveText(
+    "loomfield new my-project --backend google_adk_go",
+  );
+});
+
+test("copies the current command and recovers when clipboard access is denied", async ({
+  page,
+}) => {
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async (text: string) => {
+          if (sessionStorage.getItem("copied")) throw new Error("Denied");
+          sessionStorage.setItem("copied", text);
+        },
+      },
+    });
+  });
+  const copy = page.getByRole("button", { name: "Copy command" });
+  await page.getByRole("combobox", { name: "Framework" }).selectOption("crewai");
+  await copy.click();
+  await expect(copy).toHaveText("Copied");
+  expect(await page.evaluate(() => sessionStorage.getItem("copied"))).toBe(
+    "loomfield new my-project --backend crewai",
+  );
+  await page.getByRole("button", { name: "Go", exact: true }).click();
+  await expect(copy).toHaveText("Copy");
+  await copy.click();
+  await expect(page.getByText(/Clipboard unavailable/)).toBeVisible();
+  await expect(page.locator("code")).toContainText("google_adk_go");
+});
+
+test("syncs complete public pages and keeps the last good list on retry failure", async ({
+  page,
+}) => {
+  await expect(page.getByText(/Sync failed/)).toBeVisible();
+  let fail = false;
+  const repo = {
+    private: false,
+    fork: false,
+    language: "Rust",
+    topics: ["robotics"],
+  };
+  await page.route(
+    "https://api.github.com/users/vkeerthivikram/repos?*",
+    async (route) => {
+      const second =
+        new URL(route.request().url()).searchParams.get("page") === "2";
+      if (second && fail) return route.fulfill({ status: 403 });
+      await route.fulfill({
+        json: second
+          ? [
+              { ...repo, name: "new-public", description: "A new project" },
+              { ...repo, name: "secret", private: true },
+              { ...repo, name: "upstream-copy", fork: true },
+            ]
+          : [
+              { ...repo, name: "LOOMFIELD" },
+              ...Array.from({ length: 99 }, (_, i) => ({
+                ...repo,
+                name: `sample-${i}`,
+              })),
+            ],
+      });
+    },
+  );
+  const sync = page.getByRole("button", { name: "Sync GitHub" });
+  await sync.click();
+  await expect(page.getByText(/102 public repos/)).toBeVisible();
+  await expect(page.locator(".archive-project-name").first()).toHaveText(
+    "Loomfield",
+  );
+  const search = page.getByRole("searchbox");
+  await search.fill("new-public");
+  await page.getByRole("button", { name: /^new-public/ }).click();
+  await expect(
+    page.getByRole("link", { name: "View on GitHub" }),
+  ).toHaveAttribute("href", "https://github.com/vkeerthivikram/new-public");
+  await page.keyboard.press("Escape");
+  fail = true;
+  await sync.click();
+  await expect(page.getByText(/Sync failed/)).toBeVisible();
+  await expect(page.locator(".archive-project-name")).toHaveText([
+    "new-public",
+  ]);
+  await search.fill("secret");
+  await expect(page.locator(".archive-project")).toHaveCount(0);
+});
+
+test("shows six curated projects and expands to all 22 distinct repositories", async ({
   page,
 }) => {
   const rows = page.locator(".archive-project");
   await expect(rows).toHaveCount(6);
   await expect(page.locator(".archive-project-name")).toHaveText(firstProjects);
-  await page.getByRole("button", { name: "Show all 18 projects" }).click();
-  await expect(rows).toHaveCount(18);
+  await page.getByRole("button", { name: "Show all 22 projects" }).click();
+  await expect(rows).toHaveCount(22);
   const names = await page.locator(".archive-project-name").allTextContents();
-  expect(new Set(names).size).toBe(18);
+  expect(new Set(names).size).toBe(22);
   for (const name of [
+    "Loomfield",
+    "VKV Portfolio",
+    "Kilo Code",
+    "Kilo Cloud",
     "Ballnote",
     "Taskly",
     "Kilo Models",
@@ -75,12 +192,12 @@ test("shows six curated projects and expands to all eighteen distinct repositori
     ).toBeVisible();
   }
   await expect(page.getByRole("status")).toHaveText(
-    "Showing 18 of 18 projects",
+    "Showing 22 of 22 projects",
   );
   await page.getByRole("button", { name: "Show fewer projects" }).click();
   await expect(rows).toHaveCount(6);
   await expect(
-    page.getByRole("button", { name: "Show all 18 projects" }),
+    page.getByRole("button", { name: "Show all 22 projects" }),
   ).toHaveAttribute("aria-expanded", "false");
 });
 
@@ -128,7 +245,19 @@ test("filters by project type, searches technology, and recovers from an empty r
   await filters
     .getByRole("button", { name: "Developer tools", exact: true })
     .click();
-  await expect(page.locator(".archive-project")).toHaveCount(5);
+  await expect(page.locator(".archive-project")).toHaveCount(3);
+  await filters.getByRole("button", { name: "AI & agents" }).click();
+  await expect(page.locator(".archive-project-name")).toHaveText(
+    firstProjects.slice(0, 4),
+  );
+  await filters.getByRole("button", { name: "Forks" }).click();
+  await expect(page.locator(".archive-project-name")).toHaveText([
+    "Kilo Code",
+    "Kilo Cloud",
+  ]);
+  await search.fill("kilocode");
+  await expect(page.locator(".archive-project-name")).toHaveText(["Kilo Code"]);
+  await search.clear();
   await filters
     .getByRole("button", { name: "Experiments", exact: true })
     .click();
@@ -138,6 +267,7 @@ test("filters by project type, searches technology, and recovers from an empty r
 test("explains unfinished work honestly and supports keyboard dialog dismissal and focus recovery", async ({
   page,
 }) => {
+  await page.getByRole("button", { name: "Experiments" }).click();
   const trigger = page.getByRole("button", { name: /^Passage\b/ });
   await trigger.click();
   const dialog = page.getByRole("dialog", { name: "Passage" });
@@ -181,19 +311,22 @@ test("loads every visual without runtime errors and captures the complete page",
   const runtimeErrors: string[] = [];
   page.on("pageerror", (error) => runtimeErrors.push(error.message));
   await page.reload();
-  const images = page.locator("img");
-  await expect(images).toHaveCount(5);
-  for (const image of await images.all()) {
-    await image.scrollIntoViewIfNeeded();
-    await expect(image).toHaveJSProperty("complete", true);
-    const dimensions = await image.evaluate((element) => ({
-      width: element.naturalWidth,
-      height: element.naturalHeight,
-    }));
-    expect(dimensions.width).toBeGreaterThan(0);
-    expect(dimensions.height).toBeGreaterThan(0);
-    await expect(image).not.toHaveAttribute("alt", "");
+  await expect(page.locator(".hero-figure svg")).toBeVisible();
+  await page.getByRole("button", { name: "Show all 22 projects" }).click();
+  for (const name of ["Ballnote", "Kilo Models", "Taskly"]) {
+    await page.getByRole("button", { name: new RegExp(`^${name}\\b`) }).click();
+    const dialog = page.getByRole("dialog", { name });
+    const images = dialog.locator("img");
+    await expect(images).toHaveCount(name === "Ballnote" ? 2 : 1);
+    for (const image of await images.all()) {
+      await image.evaluate((element) => element.decode());
+      await expect(image).toBeVisible();
+      await expect(image).not.toHaveAttribute("alt", "");
+    }
+    await page.keyboard.press("Escape");
+    await expect(dialog).not.toBeVisible();
   }
+  await page.getByRole("button", { name: "Show fewer projects" }).click();
   expect(runtimeErrors).toEqual([]);
   await expectNoOverflow(page);
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
@@ -213,7 +346,7 @@ test("keeps the page and expanded collection within 320, 390, 768, and 1536 pixe
     testInfo.project.name === "mobile-chromium",
     "The desktop browser runs each explicit viewport width.",
   );
-  await page.getByRole("button", { name: "Show all 18 projects" }).click();
+  await page.getByRole("button", { name: "Show all 22 projects" }).click();
   for (const width of [320, 390, 768, 1536]) {
     await test.step(`${width}px viewport`, async () => {
       await page.setViewportSize({ width, height: 900 });
@@ -256,7 +389,7 @@ test("passes automated accessibility checks on the page and project details", as
       .analyze();
   let report = await scan();
   expect(report.violations).toEqual([]);
-  await page.getByRole("button", { name: "Show all 18 projects" }).click();
+  await page.getByRole("button", { name: "Show all 22 projects" }).click();
   report = await scan();
   expect(report.violations).toEqual([]);
   await page.getByRole("button", { name: /^Passage\b/ }).click();

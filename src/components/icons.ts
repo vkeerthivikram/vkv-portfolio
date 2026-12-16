@@ -8,4 +8,5 @@ export { LinkedinLogo } from "@phosphor-icons/react/dist/csr/LinkedinLogo";
 export { MagnifyingGlass } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
 export { X } from "@phosphor-icons/react/dist/csr/X";
 export { Moon } from "@phosphor-icons/react/dist/csr/Moon";
+export { Desktop } from "@phosphor-icons/react/dist/csr/Desktop";
 export { Sun } from "@phosphor-icons/react/dist/csr/Sun";

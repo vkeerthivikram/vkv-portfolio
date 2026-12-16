@@ -1,6 +1,33 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
+test.beforeEach(async ({ page }) => {
+  await page.route("https://api.github.com/**", (route) => route.abort());
+});
+
+test("follows browser changes until overridden and can return to automatic mode", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/");
+  const root = page.locator("html");
+  await expect(root).toHaveCSS("background-color", "rgb(245, 245, 245)");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(root).toHaveAttribute("data-theme", "dark");
+  await page.getByRole("button", { name: "Switch to light mode" }).click();
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
+    "content",
+    "#f5f5f5",
+  );
+  await page.getByRole("button", { name: "Use browser theme" }).click();
+  await expect(root).toHaveAttribute("data-theme", "dark");
+  expect(
+    await page.evaluate(() => localStorage.getItem("portfolio-theme")),
+  ).toBeNull();
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(root).toHaveAttribute("data-theme", "light");
+});
+
 test("uses the system dark preference and removes the old wordmarks", async ({
   page,
 }) => {
@@ -61,6 +88,14 @@ test("uses the system light preference and supports a keyboard theme switch", as
   await toggle.focus();
   await page.keyboard.press("Space");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.locator("html")).toHaveCSS(
+    "background-color",
+    "rgb(23, 25, 27)",
+  );
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
+    "content",
+    "#17191b",
+  );
   await expect(
     page.getByRole("button", { name: "Switch to light mode", exact: true }),
   ).toBeFocused();
@@ -96,8 +131,8 @@ test("has accessible dark colors in the page, full collection, and dialog", asyn
   }
 
   await audit("page");
-  await page.getByRole("button", { name: "Show all 18 projects" }).click();
-  await expect(page.locator(".archive-project")).toHaveCount(18);
+  await page.getByRole("button", { name: "Show all 22 projects" }).click();
+  await expect(page.locator(".archive-project")).toHaveCount(22);
   await audit("expanded-collection");
   await page.getByRole("button", { name: /^Passage\b/ }).click();
   await expect(page.getByRole("dialog", { name: "Passage" })).toBeVisible();

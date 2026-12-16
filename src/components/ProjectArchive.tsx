@@ -8,12 +8,40 @@ import {
   MagnifyingGlass,
   X,
 } from "./icons";
-import { projectCategories, projects, type Project } from "../data/projects";
+import {
+  projectCategories,
+  projects as snapshot,
+  type Project,
+} from "../data/projects";
+import { fetchProjects } from "../data/github";
 import "./project-archive.css";
 
 const INITIAL_COUNT = 6;
 
 export default function ProjectArchive() {
+  const [projects, setProjects] = useState(snapshot);
+  const [sync, setSync] = useState<"loading" | "ready" | "failed">("loading");
+  useEffect(() => {
+    if (sync !== "loading") return;
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 10000);
+    let active = true;
+    fetchProjects(controller.signal)
+      .then((result) => {
+        if (!active) return;
+        setProjects(result);
+        setSync("ready");
+      })
+      .catch(() => {
+        if (active) setSync("failed");
+      });
+    return () => {
+      active = false;
+      clearTimeout(timeout);
+      controller.abort();
+    };
+  }, [sync]);
+
   const [category, setCategory] =
     useState<(typeof projectCategories)[number]>("All");
   const [query, setQuery] = useState("");
@@ -29,6 +57,9 @@ export default function ProjectArchive() {
       const inCategory = category === "All" || project.category === category;
       const searchable = [
         project.name,
+        project.id,
+        project.repository.split("/").at(-1),
+        project.category,
         project.description,
         project.summary,
         project.label,
@@ -38,7 +69,7 @@ export default function ProjectArchive() {
         .toLocaleLowerCase();
       return inCategory && (!search || searchable.includes(search));
     });
-  }, [category, query]);
+  }, [category, query, projects]);
 
   const visibleProjects = expanded
     ? filteredProjects
@@ -87,7 +118,20 @@ export default function ProjectArchive() {
       <div className="container">
         <div className="archive-heading">
           <h2 id="archive-title">All projects</h2>
-          <p>Apps, tools, themes, and work in progress.</p>
+          <div className="archive-sync">
+            <p aria-live="polite">
+              {projects.length} public repos ·{" "}
+              {projects.filter((p) => p.category === "Forks").length} forks
+              {sync === "failed" && " · Sync failed, showing saved list"}
+            </p>
+            <button
+              type="button"
+              disabled={sync === "loading"}
+              onClick={() => setSync("loading")}
+            >
+              {sync === "loading" ? "Syncing…" : "Sync GitHub"}
+            </button>
+          </div>
         </div>
 
         <div className="archive-controls">
@@ -96,19 +140,26 @@ export default function ProjectArchive() {
             role="group"
             aria-label="Filter projects by category"
           >
-            {projectCategories.map((item) => (
-              <button
-                type="button"
-                key={item}
-                aria-pressed={category === item}
-                onClick={() => {
-                  setCategory(item);
-                  setExpanded(false);
-                }}
-              >
-                {item}
-              </button>
-            ))}
+            {projectCategories
+              .filter(
+                (item) =>
+                  item !== "Other" ||
+                  category === item ||
+                  projects.some((p) => p.category === item),
+              )
+              .map((item) => (
+                <button
+                  type="button"
+                  key={item}
+                  aria-pressed={category === item}
+                  onClick={() => {
+                    setCategory(item);
+                    setExpanded(false);
+                  }}
+                >
+                  {item}
+                </button>
+              ))}
           </div>
           <div className="archive-search">
             <MagnifyingGlass size={20} aria-hidden="true" />
@@ -236,24 +287,37 @@ export default function ProjectArchive() {
               <p className="project-dialog-summary" id="project-dialog-summary">
                 {selectedProject.summary}
               </p>
-              <ul
-                className="project-dialog-technologies"
-                aria-label="Technologies"
-              >
-                {selectedProject.technologies.map((technology) => (
-                  <li key={technology}>{technology}</li>
-                ))}
-              </ul>
-              <h3>
-                {selectedProject.category === "Experiments"
-                  ? "Planned features"
-                  : "Features"}
-              </h3>
-              <ul className="project-dialog-features">
-                {selectedProject.features.map((feature) => (
-                  <li key={feature}>{feature}</li>
-                ))}
-              </ul>
+              {selectedProject.images && (
+                <div className="project-previews">
+                  {selectedProject.images.map(({ file, alt }) => (
+                    <img key={file} src={`/images/${file}`} alt={alt} />
+                  ))}
+                </div>
+              )}
+              {selectedProject.technologies.length > 0 && (
+                <ul
+                  className="project-dialog-technologies"
+                  aria-label="Technologies"
+                >
+                  {selectedProject.technologies.map((technology) => (
+                    <li key={technology}>{technology}</li>
+                  ))}
+                </ul>
+              )}
+              {selectedProject.features.length > 0 && (
+                <>
+                  <h3>
+                    {selectedProject.category === "Experiments"
+                      ? "Planned features"
+                      : "Features"}
+                  </h3>
+                  <ul className="project-dialog-features">
+                    {selectedProject.features.map((feature) => (
+                      <li key={feature}>{feature}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
               {selectedProject.note && (
                 <p className="project-dialog-note">{selectedProject.note}</p>
               )}
