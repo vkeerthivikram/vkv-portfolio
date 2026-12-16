@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { loomfield, projects } from "../data/projects";
-import { ArrowUpRight } from "./icons";
+import { ArrowUpRight, TerminalWindow } from "./icons";
 
 const targets = {
   Python: {
@@ -65,7 +65,10 @@ function TargetExplorer() {
 
   return (
     <div className="explorer">
-      <h3>Create a Loomfield project</h3>
+      <h3>
+        <TerminalWindow size={28} weight="duotone" aria-hidden />
+        Create a Loomfield project
+      </h3>
       <div className="languages" role="group" aria-label="Target language">
         {(Object.keys(targets) as Language[]).map((name) => (
           <button

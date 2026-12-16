@@ -4,7 +4,7 @@ Lead with agentic and generative AI. The introduction links directly to Loomfiel
 
 ## Structure
 
-- Responsive two-column hero with self-hosted Geist, Phosphor icons and a static SVG made of rotated ellipses. Stack the artwork below the introduction on narrow screens.
+- Responsive two-column hero with self-hosted Geist, Phosphor icons and an SVG trefoil made of rotated ellipses. Stack the artwork below the introduction on narrow screens. Reuse the weave in Contact and disable entrance and hover motion for reduced motion.
 - Loomfield’s example builds a CLI command, not a running project. Keep the language and framework choices aligned with its [adapter catalog](https://github.com/vkeerthivikram/loomfield/blob/main/loomfield/framework_catalog.py).
 - Copy the selected Loomfield command to the clipboard, with manual selection if access is blocked.
 - The archive initially shows six rows, with curated AI projects first. Search and filters apply to the full list. Refresh public repositories from GitHub automatically and on demand, retaining the last complete list on errors. Identify forks separately and link upstream where curated. Use native dialogs for features, source links and genuine project screenshots.

@@ -8,6 +8,7 @@ import {
 import SelectedWork from "./components/SelectedWork";
 import ProjectArchive from "./components/ProjectArchive";
 import ThemeToggle from "./components/ThemeToggle";
+import ThreadKnot from "./components/ThreadKnot";
 
 const github = "https://github.com/vkeerthivikram";
 const linkedin = "https://www.linkedin.com/in/v-keerthi-vikram/";
@@ -51,36 +52,11 @@ export default function App() {
                 target="_blank"
                 rel="noreferrer"
               >
-                GitHub <ArrowUpRight size={20} aria-hidden />
+                <GithubLogo size={21} aria-hidden /> GitHub
               </a>
             </div>
           </div>
-          <figure className="hero-figure" aria-hidden="true">
-            <svg viewBox="-325 -245 650 490" fill="none">
-              <defs>
-                <linearGradient id="thread" x1="0" y1="0" x2="1" y2="1">
-                  <stop stopColor="var(--accent)" />
-                  <stop offset=".55" stopColor="var(--rose)" />
-                  <stop offset="1" stopColor="var(--cool)" />
-                </linearGradient>
-              </defs>
-              <g
-                transform="rotate(-22)"
-                stroke="url(#thread)"
-                strokeWidth="1.4"
-              >
-                {Array.from({ length: 96 }, (_, i) => (
-                  <ellipse
-                    key={i}
-                    cx={i * 3 - 142.5}
-                    rx="95"
-                    ry="166"
-                    transform={`rotate(${i * 2 - 96} ${i * 3 - 142.5} 0)`}
-                  />
-                ))}
-              </g>
-            </svg>
-          </figure>
+          <ThreadKnot />
         </section>
         <SelectedWork />
         <ProjectArchive />
@@ -108,6 +84,9 @@ export default function App() {
           aria-labelledby="contact-heading"
         >
           <div className="contact-inner">
+            <svg className="contact-threads" aria-hidden="true" viewBox="0 0 500 240">
+              <use href="#weave" x="250" y="120" />
+            </svg>
             <div>
               <h2 id="contact-heading">Contact</h2>
               <p>Working on an AI application or agent framework?</p>

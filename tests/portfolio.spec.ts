@@ -371,6 +371,12 @@ test("honors reduced motion preferences", async ({ page }) => {
     "animation-name",
     "none",
   );
+  const knot = page.locator(".hero-figure svg");
+  await expect(knot).toHaveCSS("animation-name", "none");
+  await knot.hover();
+  await expect(knot).toHaveCSS("transform", "none");
+  await page.getByRole("button", { name: /^Loomfield\b/ }).click();
+  await expect(page.getByRole("dialog")).toHaveCSS("animation-name", "none");
   await expect(page.locator(".archive-project-arrow").first()).toHaveCSS(
     "transition-duration",
     "0s",

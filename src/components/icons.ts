@@ -10,3 +10,4 @@ export { X } from "@phosphor-icons/react/dist/csr/X";
 export { Moon } from "@phosphor-icons/react/dist/csr/Moon";
 export { Desktop } from "@phosphor-icons/react/dist/csr/Desktop";
 export { Sun } from "@phosphor-icons/react/dist/csr/Sun";
+export { TerminalWindow } from "@phosphor-icons/react/dist/csr/TerminalWindow";
