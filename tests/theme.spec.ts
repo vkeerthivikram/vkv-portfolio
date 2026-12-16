@@ -101,6 +101,33 @@ test("uses the system light preference and supports a keyboard theme switch", as
   ).toBeFocused();
 });
 
+test("reverses an eclipse in progress and skips motion when requested", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "no-preference" });
+  await page.goto("/");
+  const toggle = page.locator(".theme-toggle");
+  await toggle.click();
+  await toggle.evaluate((button) => {
+    for (const animation of button.getAnimations({ subtree: true })) {
+      animation.pause();
+      animation.currentTime = Number(animation.effect!.getTiming().duration) / 2;
+    }
+  });
+  await expect(toggle.locator(".theme-corona")).toHaveCSS("opacity", "1");
+  await toggle.click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  const animations = () =>
+    toggle.evaluate((button) => button.getAnimations({ subtree: true }).length);
+  await expect.poll(animations).toBe(0);
+  await expect(toggle.locator(".theme-sun")).toHaveCSS("opacity", "1");
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await toggle.click();
+  expect(await animations()).toBe(0);
+  await expect(toggle.locator(".theme-moon")).toHaveCSS("opacity", "1");
+});
+
 test("has accessible dark colors in the page, full collection, and dialog", async ({
   page,
 }, testInfo) => {
